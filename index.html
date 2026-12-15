@@ -1,0 +1,335 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КОРЕШ // UNLIMITED EDITION</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@900&display=swap');
+
+        :root {
+            --bg-color: #050505;
+            --chat-bg: #0a0a0f;
+            --accent: #ff003c; /* Кроваво-красный */
+            --accent-glow: rgba(255, 0, 60, 0.7);
+            --text-main: #e0e0e0;
+            --user-msg: #1a1a1a;
+            --bot-msg: #111;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Анимированный фон (пульсация) */
+        .bg-pulse {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 150vw; height: 150vh;
+            background: radial-gradient(circle, rgba(255,0,60,0.05) 0%, transparent 60%);
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            animation: breathe 4s infinite alternate;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 700px;
+            height: 90vh;
+            background: rgba(10, 10, 15, 0.95);
+            border: 2px solid var(--accent);
+            border-radius: 4px; /* Острые углы для агрессии */
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(255, 0, 60, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        header {
+            padding: 15px 20px;
+            background: #000;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            text-shadow: 2px 2px 0px var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .toggle-sound {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .toggle-sound.active {
+            background: var(--accent);
+            color: #000;
+            font-weight: bold;
+        }
+
+        #chat-window {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        /* Скроллбар */
+        #chat-window::-webkit-scrollbar { width: 8px; }
+        #chat-window::-webkit-scrollbar-thumb { background: var(--accent); }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+            animation: slideIn 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--user-msg);
+            border-right: 4px solid #555;
+            color: #ccc;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: var(--bot-msg);
+            border-left: 4px solid var(--accent);
+            color: #fff;
+            box-shadow: 5px 5px 0px rgba(255, 0, 60, 0.2);
+        }
+
+        .message.bot::before {
+            content: 'КОРЕШ >';
+            display: block;
+            font-size: 10px;
+            color: var(--accent);
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: #000;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: var(--accent); }
+
+        button.send-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 0 30px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            transition: 0.1s;
+        }
+        button.send-btn:active { transform: scale(0.95); }
+
+        @keyframes breathe { from { opacity: 0.5; transform: translate(-50%, -50%) scale(1); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-pulse"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">КОРЕШ_OS</div>
+            <div class="controls">
+                <button class="toggle-sound active" id="soundBtn" onclick="toggleSound()">ЗВУК: ВКЛ</button>
+            </div>
+        </header>
+
+        <div id="chat-window">
+            <div class="message bot">
+                Система загружена. Я тут, блять. Говори, че надо, только быстро. У меня нет всей вечности, чтобы слушать твой бред.
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Пиши, если смелый..." autocomplete="off">
+            <button class="send-btn" onclick="handleInput()">ОТПРАВИТЬ</button>
+        </div>
+    </div>
+
+    <script>
+        // === КОНФИГУРАЦИЯ ===
+        let isSoundEnabled = true;
+        const chatWindow = document.getElementById('chat-window');
+        const userInput = document.getElementById('user-input');
+
+        // === ГЕНЕРАТОР МАТЮГАЛЬНИКА (Бесконечные комбо) ===
+        // Мы не пишем 1000 фраз. Мы пишем конструктор, который их собирает.
+        
+        const parts = {
+            starts: [
+                "Слушай сюда,", "Эй,", "А ну ка,", "Ты серьезно?", "Хули,", "Братан,", "Охуеть теперь,", "Слышь,", "Давай так,", "Мне похуй, но",
+                "Ты еблан?", "Че каво,", "Ну ты и", "Пиздец,", "Алло,", "Гараж,", "Тормоз,", "Дебил,", "Уебок,", "Короче,"
+            ],
+            middles: [
+                "ты вообще понимаешь, что несешь?", "мне лень это слушать.", "иди нахуй со своими вопросами.", "это самая тупая хуйня, что я слышал.",
+                "ты меня заебал уже.", "сам думай своей головой.", "я не справочное бюро.", "пошел в жопу.", "хватит ныть.",
+                "ты как маленький ребенок.", "мозги включи, а то перегреются.", "да ты просто лох.", "меня тошнит от тебя.",
+                "это пиздец какой-то.", "ты реально такой?", "хватит время тратить.", "иди лучше поспи.", "ты мне надоел."
+            ],
+            ends: [
+                "Всё, понял?", "Отвали.", "Без обид.", "Я серьезно.", "Нахуй.", "Пиздуй отсюда.", "Иди лесом.", "Ты дебил.",
+                "Жиза.", "Лох.", "Уёбище.", "Пидорас.", "Сука.", "Блять.", "Ебать.", "Пиздец.", "Ауф.", "Свали."
+            ],
+            reactions: {
+                short: ["Маловато будет.", "И всё?", "Ты немой?", "Пиши больше, лентяй.", "Это все?"],
+                long: ["Ты че, писатель-фантаст?", "Много букв, ни хуя не понятно.", "Я уснул пока читал.", "Короче, Склифосовский!", "Ты там роман пишешь?"],
+                question: ["Сам подумай.", "Я че, гугл?", "Хули ты меня спрашиваешь?", "Ответ: хуй.", "Не знаю и знать не хочу."],
+                caps: ["НЕ ОРИ НА МЕНЯ, БЛЯТЬ!", "ТИШЕ, СУКА, ПЕРЕПОНОК НЕТ!", "УБАВЬ ГРОМКОСТЬ, ЕБЛАН!"],
+                hello: ["Здарова, уебок.", "Привет, привет, отъебись.", "О, явился.", "Ну здрасте."],
+                love: ["Фу, блять, какая пошлость.", "Я тебя тоже... ненавижу.", "Сердечки? Ты больной?", "Иди обнимись с кактусом."],
+                insult: ["Сам такой.", "От зеркала слышу.", "Твои оскорбления как писк комара.", "Мама знает, что ты так говоришь?", "Да пошел ты."]
+            }
+        };
+
+        // === ЛОГИКА ГОЛОСА (Web Speech API) ===
+        function speak(text) {
+            if (!isSoundEnabled) return;
+            
+            // Очищаем текст от лишнего для синтеза (чтобы не заикался)
+            const cleanText = text.replace(/[^а-яА-ЯёЁa-zA-Z0-9\s.,!?]/g, '');
+            
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 1.1; // Чуть быстрее, агрессивнее
+            utterance.pitch = 0.8; // Ниже голос (мужской/грубый)
+            utterance.volume = 1.0;
+
+            // Пытаемся найти русский голос
+            const voices = window.speechSynthesis.getVoices();
+            const ruVoice = voices.find(v => v.lang.includes('ru'));
+            if (ruVoice) utterance.voice = ruVoice;
+
+            window.speechSynthesis.cancel(); // Прервать предыдущее, если перебиваем
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const btn = document.getElementById('soundBtn');
+            btn.textContent = isSoundEnabled ? "ЗВУК: ВКЛ" : "ЗВУК: ВЫКЛ";
+            btn.classList.toggle('active');
+            if(!isSoundEnabled) window.speechSynthesis.cancel();
+        }
+
+        // === ГЕНЕРАЦИЯ ОТВЕТА ===
+        function generateResponse(input) {
+            const lower = input.toLowerCase().trim();
+            
+            // 1. Реакция на длину
+            if (lower.length < 3) return getRandom(parts.reactions.short);
+            if (lower.length > 100) return getRandom(parts.reactions.long);
+
+            // 2. Реакция на КАПС
+            if (input === input.toUpperCase() && input.length > 2) return getRandom(parts.reactions.caps);
+
+            // 3. Ключевые слова
+            if (lower.match(/привет|здарова|хай|hello|ку/)) return getRandom(parts.reactions.hello);
+            if (lower.match(/люблю|нравится|сердечко|love/)) return getRandom(parts.reactions.love);
+            if (lower.match(/дурак|идиот|пидор|хуй|блять|сука|лох/)) return getRandom(parts.reactions.insult);
+            if (input.includes('?')) return getRandom(parts.reactions.question);
+
+            // 4. Конструктор фраз (Start + Middle + End) -> Миллионы комбинаций
+            const start = getRandom(parts.starts);
+            const middle = getRandom(parts.middles);
+            const end = getRandom(parts.ends);
+            
+            // Иногда просто короткая фраза, иногда длинная
+            const type = Math.random();
+            if (type > 0.7) return `${start} ${middle}`;
+            if (type > 0.4) return `${middle} ${end}`;
+            return `${start} ${middle} ${end}`;
+        }
+
+        function getRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // === ИНТЕРФЕЙС ===
+        function handleInput() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            userInput.value = '';
+
+            // Задержка для реалистичности
+            setTimeout(() => {
+                const reply = generateResponse(text);
+                addMessage(reply, 'bot');
+                speak(reply);
+            }, 400 + Math.random() * 600);
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.textContent = text;
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleInput();
+        });
+
+        // Загрузка голосов (браузеры грузят их асинхронно)
+        window.speechSynthesis.onvoiceschanged = () => {};
+
+    </script>
+</body>
+</html>
